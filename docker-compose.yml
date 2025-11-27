@@ -1,0 +1,39 @@
+version: '3'
+
+services:
+  web:
+    build: .
+    ports:
+      - "80:80"
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=books_db
+      - DB_USER=root
+      - DB_PASSWORD=password
+      - APACHE_DOCUMENT_ROOT=/var/www/html/public
+    volumes:
+      - ./app:/var/www/html/app
+      - ./public:/var/www/html/public
+    networks:
+      - app-network  
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=password
+      - MYSQL_DATABASE=books_db
+      - MYSQL_PASSWORD=password
+    networks:
+      - app-network  
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db.sql:/docker-entrypoint-initdb.d/estructura.sql
+
+volumes:
+  mysql-data:
+
+networks:
+  app-network:
+    driver: bridge
